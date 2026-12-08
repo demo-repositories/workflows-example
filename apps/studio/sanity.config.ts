@@ -3,6 +3,7 @@ import {workflowsDefaultDocumentNode, workflowsStudioPlugin} from '@sanity/workf
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 
+import {gatePublishOnFinalApproval} from './actions/gatedPublish'
 import {schemaTypes} from './schemaTypes'
 
 export default defineConfig({
@@ -19,4 +20,11 @@ export default defineConfig({
     workflowsStudioPlugin({partition}),
   ],
   schema: {types: schemaTypes},
+  document: {
+    // Skills publish only after their skill review passes final approval.
+    actions: (prev, context) =>
+      context.schemaType === 'skill'
+        ? prev.map((action) => (action.action === 'publish' ? gatePublishOnFinalApproval(action) : action))
+        : prev,
+  },
 })

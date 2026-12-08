@@ -54,12 +54,13 @@ Before the session, run `pnpm reset && pnpm seed`, then `pnpm dev`. Open the Stu
 1. **Author in Studio.** Open *Graphing linear equations* and start **Skill review** from the strip. Click **Generate**. About 4 seconds later the runtime "pipeline" fills the draft, and **Send to peer review** lights up. Send it.
 2. **Peer in the app.** The queue shows it under Peer review. **Take this review**, then **Send back to author** with a comment. The comment shows up in the Author's Studio, and the review is back in Generation.
 3. **Go around again**: Generate → Send to peer review → peer **Looks good** → author **Request lead review** → lead **Approve and request final approval**.
-4. **The guard.** While it's in Final approval, try editing the title in Studio: it's locked. Final approver **Approve for publication** → Ready to publish.
+4. **The guards.** At any point before this, Studio's **Publish** button on the skill is disabled, and its tooltip names the stage the review is in. While it's in Final approval, try editing the title in Studio: it's locked. Final approver **Approve for publication** → Ready to publish, and **Publish** unlocks.
 5. **Subworkflows.** In Studio, open the *Linear Equations* module and start **Module review**. Three child skill reviews appear in the app's queue ("Part of a module review") and in the Workflows tool.
 6. **Fallback**: `pnpm test` runs the whole flow in memory.
 
 Gotchas:
 
+- Publishing a skill in Studio is gated by `apps/studio/actions/gatedPublish.ts`: it stays disabled until the skill's newest review reaches Ready to publish. The gate is a Studio UI rule, not a dataset permission, so API writes can still publish.
 - A skill can only have one open review. If a rehearsal leaves a review open on a module's skill, the module fan-out is blocked until you run `pnpm reset`. That's why the solo walkthrough uses *Graphing linear equations*, which isn't in the module.
 - Hold Studio v7 on any studio running the Workflows plugin until Workflows 0.41.
 
