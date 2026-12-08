@@ -1,6 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+
+overrides:
+  # @sanity/sdk 3.1 can pull @sanity/mutate 0.18.1, which with client 8 can
+  # leave document reads hanging. Remove once @sanity/sdk requires >= 0.18.2.
+  '@sanity/sdk@3>@sanity/mutate': 0.18.2
+
 minimumReleaseAgeExclude:
   - '@sanity/ui@4.4.15'
   - '@sanity/workflows-cli@0.40.0'
   - '@sanity/workflows-test@0.40.0'
   - '@sanity/workflows-ui@0.40.0'
   - '@sanity/workflows@0.40.0'
+
+allowBuilds:
+  esbuild: true

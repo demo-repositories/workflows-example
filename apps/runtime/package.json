@@ -1,0 +1,23 @@
+{
+  "name": "@demo/runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local workflow runtime for the demo: ticks instances, drains effects, runs the fake GenAI pipeline. Plus seed and access setup scripts.",
+  "scripts": {
+    "dev": "tsx --env-file-if-exists=../../.env runtime.ts",
+    "seed": "tsx --env-file-if-exists=../../.env seed.ts",
+    "setup:access": "tsx --env-file-if-exists=../../.env setup-access.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@demo/workflows": "workspace:*",
+    "@sanity/client": "^8.18.0",
+    "@sanity/workflows": "0.40.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.20.0",
+    "typescript": "^7.0.2"
+  }
+}

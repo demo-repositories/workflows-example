@@ -11,11 +11,11 @@
 import {createClient} from '@sanity/client'
 import {createEngine, ENGINE_API_VERSION} from '@sanity/workflows'
 
-import {workflowResource, partition} from '../sanity.workflow'
+import {dataset, partition, projectId, workflowResource} from '../src/config'
 
 const pipelineClient = createClient({
-  projectId: process.env.SANITY_PROJECT_ID ?? '6jp82t8l',
-  dataset: process.env.SANITY_DATASET ?? 'production',
+  projectId: process.env.SANITY_PROJECT_ID ?? projectId,
+  dataset: process.env.SANITY_DATASET ?? dataset,
   apiVersion: ENGINE_API_VERSION,
   token: process.env.SANITY_GENAI_ROBOT_TOKEN, // robot token holding the genai-pipeline role
   useCdn: false,

@@ -10,5 +10,5 @@
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "include": ["workflows", "effects", "webhooks", "app/src", "test", "sanity.workflow.ts"]
+  "include": []
 }

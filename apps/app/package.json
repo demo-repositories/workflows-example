@@ -1,0 +1,30 @@
+{
+  "name": "@demo/app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Curriculum authoring platform (CAP) stand-in: an App SDK review queue driven by the workflow engine.",
+  "scripts": {
+    "dev": "sanity dev --port 3334",
+    "build": "sanity build",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@demo/workflows": "workspace:*",
+    "@sanity/sdk": "^3.19.0",
+    "@sanity/sdk-react": "^3.19.0",
+    "@sanity/ui": "^4.4.15",
+    "@sanity/workflows": "0.40.0",
+    "@sanity/workflows-ui": "0.40.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "sanity": "^6.24.0",
+    "typescript": "^7.0.2"
+  }
+}

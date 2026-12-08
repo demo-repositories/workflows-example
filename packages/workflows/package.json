@@ -1,0 +1,30 @@
+{
+  "name": "@demo/workflows",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Workflow definitions, effect handlers, webhook receiver and tests for the skill review demo.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./effects": "./effects/generate-skill.ts",
+    "./effects/demo": "./effects/demo-generate.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "deploy": "sanity-workflows deploy",
+    "deploy:check": "sanity-workflows deploy --check",
+    "deploy:dry-run": "sanity-workflows deploy --dry-run"
+  },
+  "dependencies": {
+    "@sanity/client": "^8.18.0",
+    "@sanity/workflows": "0.40.0"
+  },
+  "devDependencies": {
+    "@sanity/workflows-cli": "0.40.0",
+    "@sanity/workflows-test": "0.40.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

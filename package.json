@@ -1,34 +1,20 @@
 {
-  "name": "mcp-skill-review-workflows",
+  "name": "modern-classrooms-workflows-demo",
   "version": "0.1.0",
-  "description": "Sample Sanity Workflows for Modern Classrooms: skill review, module fan-out, GenAI effect, App SDK review queue.",
-  "scripts": {
-    "test": "vitest run",
-    "typecheck": "tsc -p .",
-    "deploy": "sanity-workflows deploy",
-    "deploy:check": "sanity-workflows deploy --check",
-    "generate:functions": "sanity-workflows blueprints generate"
-  },
-  "dependencies": {
-    "@sanity/client": "^8.18.0",
-    "@sanity/sdk": "^3.19.0",
-    "@sanity/sdk-react": "^3.19.0",
-    "@sanity/ui": "^4.4.15",
-    "@sanity/workflows": "^0.40.0",
-    "@sanity/workflows-ui": "^0.40.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "styled-components": "^6.7.0"
-  },
-  "devDependencies": {
-    "@sanity/workflows-cli": "^0.40.0",
-    "@sanity/workflows-test": "^0.40.0",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
-  },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "description": "Sanity Workflows demo for Modern Classrooms: Studio + App SDK review queue + local runtime, one pnpm workspace.",
+  "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @demo/studio --filter @demo/app --filter @demo/runtime dev",
+    "dev:studio": "pnpm --filter @demo/studio dev",
+    "dev:app": "pnpm --filter @demo/app dev",
+    "dev:runtime": "pnpm --filter @demo/runtime dev",
+    "test": "pnpm --filter @demo/workflows test",
+    "typecheck": "pnpm -r typecheck",
+    "deploy": "pnpm --filter @demo/workflows deploy",
+    "deploy:check": "pnpm --filter @demo/workflows deploy:check",
+    "deploy:dry-run": "pnpm --filter @demo/workflows deploy:dry-run",
+    "seed": "pnpm --filter @demo/runtime seed"
+  }
 }

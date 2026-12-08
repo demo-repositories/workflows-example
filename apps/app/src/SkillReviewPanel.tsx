@@ -4,7 +4,7 @@
  * the definition (roles, who claimed the review, whether generation finished),
  * so the UI never hard-codes those rules.
  */
-import {Button, Card, Spinner, Stack, Text, TextArea} from '@sanity/ui'
+import {Button, Card, Heading, Spinner, Stack, Text, TextArea} from '@sanity/ui'
 import {actionRendering, errorMessage} from '@sanity/workflows'
 import {useWorkflowSession} from '@sanity/workflows-ui/sdk'
 import {useState} from 'react'
@@ -13,7 +13,7 @@ import {useSkillReviewEngine} from './engine'
 
 const NEEDS_COMMENTS = new Set(['peer-send-back', 'lead-reject', 'final-reject'])
 
-export function SkillReviewPanel({instanceId}: {instanceId: string}) {
+export function SkillReviewPanel({instanceId, title}: {instanceId: string; title?: string}) {
   const engine = useSkillReviewEngine()
   const session = useWorkflowSession({engine, instanceId})
   const [comments, setComments] = useState('')
@@ -29,6 +29,7 @@ export function SkillReviewPanel({instanceId}: {instanceId: string}) {
   return (
     <Card padding={4} radius={2} border>
       <Stack gap={4}>
+        {title ? <Heading size={2}>{title}</Heading> : null}
         <Text weight="semibold">Stage: {currentStage.stage.title ?? instance.currentStage}</Text>
         {typeof lastComments === 'string' ? <Text muted>Latest reviewer comments: {lastComments}</Text> : null}
         <TextArea
