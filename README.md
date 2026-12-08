@@ -23,16 +23,16 @@ pnpm test         # 10 tests, in-memory engine, no network
 
 ## Roles on the demo project
 
-tuepmrvp has no custom roles (they need advanced roles management), and deploy rejects definitions that name roles the project doesn't have. So the definitions are factories over a role map. Tests use Modern Classrooms' real names (`ROLES`); the tuepmrvp deployment uses `BUILT_IN_ROLES`:
+tuepmrvp has custom project roles (created by `pnpm setup:access`), and the definitions route work to them by name:
 
-| Workflow role | Built-in role on tuepmrvp | Who |
-| --- | --- | --- |
-| content-author | administrator | the presenter |
-| peer-reviewer | editor | you+peer@ (browser profile 2) |
-| content-lead, final-approver | developer | you+lead@ (browser profile 3) |
-| genai-pipeline | developer (robot token) | the local runtime |
+| Workflow role | Who on tuepmrvp |
+| --- | --- |
+| content-author | the presenter (also administrator) |
+| peer-reviewer | you+peer@ (browser profile 2) |
+| content-lead, final-approver | you+lead@ (browser profile 3) |
+| genai-pipeline | robot token used by the local runtime |
 
-Once real custom roles exist, deploy `skillReview` and `moduleReview` instead of the `BUILT_IN_ROLES` versions in `packages/workflows/sanity.workflow.ts`.
+Each custom role copies the Editor role's content permissions, because the engine writes workflow instances as the acting user. On a project without custom roles (they need advanced roles management), deploy `defineSkillReview(BUILT_IN_ROLES)` and `defineModuleReview(BUILT_IN_ROLES)` in `packages/workflows/sanity.workflow.ts` instead; that maps the workflow roles onto administrator, editor and developer.
 
 Engine role checks decide which actions people are offered. They are advisory: only dataset access control is enforced by the Content Lake for every client.
 
@@ -61,7 +61,6 @@ Before the session, run `pnpm reset && pnpm seed`, then `pnpm dev`. Open the Stu
 Gotchas:
 
 - A skill can only have one open review. If a rehearsal leaves a review open on a module's skill, the module fan-out is blocked until you run `pnpm reset`. That's why the solo walkthrough uses *Graphing linear equations*, which isn't in the module.
-- The lead profile (developer) also holds the robot's role, so it would see **Generation finished** if it opened a review in Generation.
 - Hold Studio v7 on any studio running the Workflows plugin until Workflows 0.41.
 
 ## Production path for Modern Classrooms
