@@ -1,0 +1,6 @@
+minimumReleaseAgeExclude:
+  - '@sanity/ui@4.4.15'
+  - '@sanity/workflows-cli@0.40.0'
+  - '@sanity/workflows-test@0.40.0'
+  - '@sanity/workflows-ui@0.40.0'
+  - '@sanity/workflows@0.40.0'
