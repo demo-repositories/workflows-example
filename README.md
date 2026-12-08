@@ -1,50 +1,78 @@
 # Modern Classrooms × Sanity: skill review workflows
 
-Sample code for the Dec 8, 2026 workflows session. It models the review chain Hunter shared, on **Sanity Workflows 0.40.0**, and runs entirely in tests: no Sanity project or network needed.
+The demo for the Dec 8, 2026 workflows session, on **Sanity Workflows 0.40.0**. One pnpm workspace runs a Studio with the Workflows plugin and Modern Classrooms' own App SDK review queue side by side. A local runtime plays the GenAI pipeline. Everything points at project **tuepmrvp** / dataset `production`.
 
 ```bash
-npm install
-npm test          # 10 tests, in-memory engine
-npm run typecheck
+pnpm install
+pnpm dev          # Studio :3333 · SDK app :3334 · local runtime
+pnpm test         # 10 tests, in-memory engine, no network
 ```
 
 ## What's here
 
 | Path | What it shows |
 | --- | --- |
-| `workflows/skill-review.ts` | Your four steps as a definition: generation and author review → peer review → content-lead review → final approval → ready to publish. Send-backs carry comments; roles gate every action; a guard locks the skill during final approval; one open review per skill. |
-| `workflows/module-review.ts` | **Subworkflows**: a module spawns one `skill-review` per skill, waits for every one to finish, then asks the content lead for a module sign-off. |
-| `effects/generate-skill.ts` | **Effects**: `request-generation` queues `skill.generate`, whose handler submits a request to your GenAI pipeline. The pipeline still never writes to Sanity. |
-| `webhooks/genai-callback.ts` | The pipeline's webhook stores the result on the skill draft, then fires `record-generation` with a robot token (`genai-pipeline` role). |
-| `app/src/` | **App SDK**: a review queue grouped by stage and a review panel whose buttons come from the engine's evaluation, so the UI never hard-codes who may do what. |
-| `test/` | **Test bench**: happy path, every send-back, role checks, the claim rule, the guard, single-review-per-skill, and the module fan-out. |
-| `sanity.workflow.ts` | Deployment for project `6jp82t8l`: a `workflows` dataset for instances, partition `dev`, reader model 14. |
+| `packages/workflows/workflows/skill-review.ts` | The four-step chain: generation and author review → peer review → content-lead review → final approval → ready to publish. Send-backs carry comments, roles gate every action, a guard locks the skill during final approval, and a skill can only have one open review. |
+| `packages/workflows/workflows/module-review.ts` | **Subworkflows**: a module spawns one `skill-review` per skill, waits for all of them, then asks the content lead to sign off the module. |
+| `packages/workflows/effects/` | **Effects**: `generate-skill.ts` is the production handler, which submits to the GenAI pipeline. `demo-generate.ts` is the stand-in the local runtime uses. |
+| `packages/workflows/webhooks/genai-callback.ts` | The pipeline's webhook stores the result on the skill draft, then fires `record-generation` as a robot. |
+| `packages/workflows/src/config.ts` | One source for org, project, dataset, workflow resource and partition. |
+| `apps/studio` | Studio v6 with `skill`/`module` schemas and `workflowsStudioPlugin`: the strip above the form, the inspector, the Workflows view and the Workflows tool. |
+| `apps/app` | **App SDK**: the CAP review queue, grouped by stage. Its buttons come from the engine's evaluation, so the UI never hard-codes who may do what. |
+| `apps/runtime` | The local runtime (ticks instances, drains effects, fakes the pipeline), plus `seed`, `reset`, `smoke` and `setup:access`. |
 
-## Roles to create
+## Roles on the demo project
 
-Create these custom roles in the project and assign people to them:
+tuepmrvp has no custom roles (they need advanced roles management), and deploy rejects definitions that name roles the project doesn't have. So the definitions are factories over a role map. Tests use Modern Classrooms' real names (`ROLES`); the tuepmrvp deployment uses `BUILT_IN_ROLES`:
 
-- `content-author`: starts reviews, generates and regenerates, hands off to peer review, requests lead review
-- `peer-reviewer`: claims a peer review, approves or sends back with comments
-- `content-lead`: approves and requests final approval, or rejects with comments; signs off modules
-- `final-approver`: approves for publication, or rejects with comments
-- `genai-pipeline`: a robot token used only by the webhook receiver
+| Workflow role | Built-in role on tuepmrvp | Who |
+| --- | --- | --- |
+| content-author | administrator | the presenter |
+| peer-reviewer | editor | you+peer@ (browser profile 2) |
+| content-lead, final-approver | developer | you+lead@ (browser profile 3) |
+| genai-pipeline | developer (robot token) | the local runtime |
 
-Engine role checks decide which actions people are offered. They are advisory: only dataset access control is enforced by the Content Lake for every client. Keep write access to published curriculum limited to the roles that should have it.
+Once real custom roles exist, deploy `skillReview` and `moduleReview` instead of the `BUILT_IN_ROLES` versions in `packages/workflows/sanity.workflow.ts`.
 
-## Try it against your project
+Engine role checks decide which actions people are offered. They are advisory: only dataset access control is enforced by the Content Lake for every client.
 
-1. Upgrade to Workflows 0.40 (Studio 6.24+; all `@sanity/workflows*` packages on the same version).
-2. Create a `workflows` dataset, or change `workflowResource` in `sanity.workflow.ts`.
-3. `npx sanity login`, then `npm run deploy:check` and `npm run deploy`.
-4. `npm run generate:functions` to generate the drain and heartbeat Functions, and point the generated `skill.generate` stub at `effects/generate-skill.ts`.
-5. Mount `ReviewQueue` in your CAP app, or add the Studio plugin (`@sanity/workflows-ui/studio-plugin`) for Studio users.
+## Setup (already done on tuepmrvp)
 
-Hold Studio v7 on any studio running the Workflows plugin until Workflows 0.41, which adds the v7 peer range.
+```bash
+cp .env.example .env
+SANITY_AUTH_TOKEN=$(npx sanity debug --secrets | awk '/Auth token/ {print $NF}') pnpm setup:access   # CORS + robot token
+pnpm deploy:check && SANITY_AUTH_TOKEN=... pnpm deploy                                             # definitions
+pnpm seed                                                                                           # content
+```
+
+Rehearse, then clean up with `pnpm reset && pnpm seed`. `pnpm smoke` (with `pnpm dev:runtime` running and `SANITY_AUTH_TOKEN` set) checks generation and module fan-out against the live project.
+
+## Run-of-show
+
+Before the session, run `pnpm reset && pnpm seed`, then `pnpm dev`. Open the Studio (localhost:3333) and the app (the dashboard link `pnpm dev` prints) in the matching browser profiles.
+
+1. **Author in Studio.** Open *Graphing linear equations* and start **Skill review** from the strip. Click **Generate**. About 4 seconds later the runtime "pipeline" fills the draft, and **Send to peer review** lights up. Send it.
+2. **Peer in the app.** The queue shows it under Peer review. **Take this review**, then **Send back to author** with a comment. The comment shows up in the Author's Studio, and the review is back in Generation.
+3. **Go around again**: Generate → Send to peer review → peer **Looks good** → author **Request lead review** → lead **Approve and request final approval**.
+4. **The guard.** While it's in Final approval, try editing the title in Studio: it's locked. Final approver **Approve for publication** → Ready to publish.
+5. **Subworkflows.** In Studio, open the *Linear Equations* module and start **Module review**. Three child skill reviews appear in the app's queue ("Part of a module review") and in the Workflows tool.
+6. **Fallback**: `pnpm test` runs the whole flow in memory.
+
+Gotchas:
+
+- A skill can only have one open review. If a rehearsal leaves a review open on a module's skill, the module fan-out is blocked until you run `pnpm reset`. That's why the solo walkthrough uses *Graphing linear equations*, which isn't in the module.
+- The lead profile (developer) also holds the robot's role, so it would see **Generation finished** if it opened a review in Generation.
+- Hold Studio v7 on any studio running the Workflows plugin until Workflows 0.41.
+
+## Production path for Modern Classrooms
+
+1. Use a dedicated `workflows` dataset for instances (`workflowResource` in `src/config.ts`, plus the plugin's `workflowResource` option).
+2. Create the custom roles and deploy `ROLES` definitions.
+3. Replace the local runtime with generated Functions: run `pnpm --filter @demo/workflows exec sanity-workflows blueprints generate`, then point the `skill.generate` stub at `effects/generate-skill.ts`.
 
 ## Docs
 
-- [Workflows overview](https://www.sanity.io/docs/workflows/introduction) · [Cookbook](https://www.sanity.io/docs/workflows/cookbook) · [0.40 upgrade guide](https://www.sanity.io/docs/workflows/upgrade)
+- [Studio plugin](https://www.sanity.io/docs/workflows/studio-plugin) · [Workflows overview](https://www.sanity.io/docs/workflows/introduction) · [0.40 upgrade guide](https://www.sanity.io/docs/workflows/upgrade)
 - [Subworkflows](https://www.sanity.io/docs/workflows/subworkflows) · [Effects and runtimes](https://www.sanity.io/docs/workflows/effects-and-runtimes) · [Guards](https://www.sanity.io/docs/workflows/guards)
 - [App SDK adapter](https://www.sanity.io/docs/workflows/app-sdk) · [Test your workflows](https://www.sanity.io/docs/workflows/testing)
 

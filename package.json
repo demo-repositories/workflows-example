@@ -15,6 +15,9 @@
     "deploy": "pnpm --filter @demo/workflows deploy",
     "deploy:check": "pnpm --filter @demo/workflows deploy:check",
     "deploy:dry-run": "pnpm --filter @demo/workflows deploy:dry-run",
-    "seed": "pnpm --filter @demo/runtime seed"
+    "seed": "pnpm --filter @demo/runtime seed",
+    "reset": "pnpm --filter @demo/runtime reset",
+    "smoke": "pnpm --filter @demo/runtime smoke",
+    "setup:access": "pnpm --filter @demo/runtime setup:access"
   }
 }

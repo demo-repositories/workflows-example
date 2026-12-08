@@ -8,7 +8,9 @@
     "dev": "tsx --env-file-if-exists=../../.env runtime.ts",
     "seed": "tsx --env-file-if-exists=../../.env seed.ts",
     "setup:access": "tsx --env-file-if-exists=../../.env setup-access.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "reset": "tsx --env-file-if-exists=../../.env reset.ts",
+    "smoke": "tsx --env-file-if-exists=../../.env smoke.ts"
   },
   "dependencies": {
     "@demo/workflows": "workspace:*",

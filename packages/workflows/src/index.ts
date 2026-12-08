@@ -1,3 +1,3 @@
-export {dataset, partition, projectId, workflowResource} from './config'
+export {dataset, organizationId, partition, projectId, workflowResource} from './config'
 export {moduleReview} from '../workflows/module-review'
-export {ROLES, skillReview} from '../workflows/skill-review'
+export {BUILT_IN_ROLES, ROLES, skillReview} from '../workflows/skill-review'

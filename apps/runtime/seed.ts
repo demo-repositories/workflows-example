@@ -1,5 +1,6 @@
 /**
- * Seeds one module, "Linear Equations", with three skills. Idempotent: fixed
+ * Seeds one module, "Linear Equations", with three skills, plus one
+ * standalone skill for the solo walkthrough. Idempotent: fixed
  * ids, createOrReplace. Uses SANITY_WRITE_TOKEN, or falls back to the runtime
  * token.
  */
@@ -42,8 +43,17 @@ const skills = [
   },
 ]
 
+// Not in the module: the solo skill-review walkthrough uses this one, so the
+// module fan-out never collides with it (one open review per skill).
+const standalone = {
+  _id: 'skill-graphing-linear-equations',
+  title: 'Graphing linear equations',
+  body: [block('b1', 'Plot y = mx + b using the y-intercept and the slope.')],
+  objectives: ['Identify slope and intercept from an equation', 'Graph a line from slope-intercept form'],
+}
+
 const tx = client.transaction()
-for (const skill of skills) {
+for (const skill of [...skills, standalone]) {
   tx.createOrReplace({_type: 'skill', ...skill})
   tx.delete(`drafts.${skill._id}`)
 }
@@ -54,4 +64,4 @@ tx.createOrReplace({
   skills: skills.map((skill) => ({_type: 'reference', _ref: skill._id, _key: skill._id})),
 })
 await tx.commit()
-console.log(`Seeded module "Linear Equations" with ${skills.length} skills into ${projectId}/${dataset}.`)
+console.log(`Seeded module "Linear Equations" (${skills.length} skills) and "${standalone.title}" into ${projectId}/${dataset}.`)
